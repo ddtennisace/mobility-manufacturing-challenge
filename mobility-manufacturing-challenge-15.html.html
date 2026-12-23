@@ -92,12 +92,20 @@ function showResults(){let teams=sortedTeams();$('resultsTitle').textContent=`Qu
 function closeResults(){$('resultsModal').classList.remove('show')}
 
 // ===== Live multiplayer lobby (Firebase Realtime Database) =====
-const EMBEDDED_FIREBASE_CONFIG=null;
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBRN60ylEvi_3kUGClRu6tFPpDAFjHnnbw",
+  authDomain: "launchpad-manufacturing-game.firebaseapp.com",
+  databaseURL: "https://launchpad-manufacturing-game-default-rtdb.firebaseio.com",
+  projectId: "launchpad-manufacturing-game",
+  storageBucket: "launchpad-manufacturing-game.firebasestorage.app",
+  messagingSenderId: "312356921285",
+  appId: "1:312356921285:web:fe0c42f66b69b65a56f5ac"
+};
 let db=null, gameCode='', role='none', sessionId=sessionStorage.getItem('mmcSession')||crypto.randomUUID(), joinedName='', unsubscribeGame=null, isEditing=false;
 sessionStorage.setItem('mmcSession',sessionId);
 function badge(text,state='waiting'){let b=$('connectionBadge');if(!b)return;b.textContent=text;b.className='connection '+state}
 function showLobbyHome(){['hostSetup','joinSetup'].forEach(id=>$(id).classList.add('hidden'));$('lobbyHome').classList.remove('hidden')}
-function showHostSetup(){$('lobbyHome').classList.add('hidden');$('joinSetup').classList.add('hidden');$('hostSetup').classList.remove('hidden');$('firebaseConfig').value=localStorage.getItem('mmcFirebaseConfig')||'';buildTeamFields()}
+function showHostSetup(){$('lobbyHome').classList.add('hidden');$('joinSetup').classList.add('hidden');$('hostSetup').classList.remove('hidden');$('firebaseConfig').value=JSON.stringify(EMBEDDED_FIREBASE_CONFIG,null,2);buildTeamFields()}
 function showJoinSetup(){$('lobbyHome').classList.add('hidden');$('hostSetup').classList.add('hidden');$('joinSetup').classList.remove('hidden');$('joinFirebaseConfig').value=localStorage.getItem('mmcFirebaseConfig')||''}
 function parseFirebase(raw){raw=(raw||'').trim();if(!raw&&EMBEDDED_FIREBASE_CONFIG)return EMBEDDED_FIREBASE_CONFIG;if(!raw)throw new Error('Firebase configuration is required.');raw=raw.replace(/^const\s+firebaseConfig\s*=\s*/,'').replace(/;\s*$/,'');return JSON.parse(raw)}
 function initFirebase(config){if(!firebase.apps.length)firebase.initializeApp(config);db=firebase.database();localStorage.setItem('mmcFirebaseConfig',JSON.stringify(config));badge('CONNECTING');return db.ref('.info/connected').on('value',s=>badge(s.val()?'LIVE':'OFFLINE',s.val()?'online':'waiting'))}
